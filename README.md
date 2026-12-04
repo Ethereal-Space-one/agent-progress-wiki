@@ -1,34 +1,49 @@
-# 项目进展 Wiki
+# Agent Progress Wiki
 
-`project-progress-wiki` 是面向 Codex、Claude Code 和 DeepSeek Harness 的 Agent Skill。它在选定的项目目录里整理已有资料，也指导 Agent 编写或更新后续项目文档。
+把散落的项目资料整理到能阅读、能核对、能接着更新。Agent 在你的项目目录里整理原文，也按同一套规范编写或更新进展、需求、技术方案、测试和发布文档。
 
-- **整理存量。** 按用途归类文件，按需改名，直接重排原文，并修复受影响的文件引用。
-- **规范产出。** 写作前确定文档类型、版本和落点，优先更新已有记录，按需要补充依据和相关链接。
+**[安装 Skill](#安装)** · [第一次使用](#第一次使用)
 
 ## 安装
 
-克隆仓库或下载 ZIP，保留 [技能目录](skills/project-progress-wiki/) 的完整结构。将该目录复制到所用工具的个人技能目录。也可以在目标位置创建指向该技能目录的符号链接，便于跟随仓库更新。
+### 用 Skills CLI 安装
 
-| 工具 | 个人技能目录中的目标位置 | 调用方式 |
+在目标项目根目录运行，按提示选择宿主，并使用项目级安装。
+
+```bash
+npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wiki
+```
+
+私有仓库需要已有读取权限和 Git 认证。CLI 默认跟随主分支，可在仓库名后加 `@v0.1.0` 固定首版。[Skills CLI 安装文档](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#private-repositories)
+
+### 手动安装 ZIP
+
+从 [Releases](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/latest) 下载对应版本的 `agent-progress-wiki-v<版本号>.zip`。解压后，将整个 `agent-progress-wiki/` 放入对应工具的技能目录，再在目标项目打开新会话。
+
+| 工具 | 用户级技能目录 | 调用 |
 | --- | --- | --- |
-| Codex | `~/.agents/skills/project-progress-wiki/` | `$project-progress-wiki` |
-| Claude Code 本地会话 | `~/.claude/skills/project-progress-wiki/` | `/project-progress-wiki` |
-| DeepSeek Harness | `~/.dsh/skills/project-progress-wiki/` | `/project-progress-wiki` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `$agent-progress-wiki` |
+| [Claude Code 本地会话](https://code.claude.com/docs/en/skills#choose-where-skills-load) | `~/.claude/skills/` | `/agent-progress-wiki` |
+| [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills) | `~/.dsh/skills/` 或 `DSH_HOME` 下的 `skills/` | `/agent-progress-wiki` |
 
-平台文档见 [Codex Skills](https://learn.chatgpt.com/docs/build-skills)、[Claude Code Skills](https://code.claude.com/docs/en/skills#choose-where-skills-load) 和 [DeepSeek Harness Skills](https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills#本地发现优先级)。
+## 第一次使用
 
-## 使用
+**只读试跑**
 
-在项目工作目录里调用技能，并说明本次任务。以下请求可接在表中的调用名后。
+> 使用 agent-progress-wiki，只查看当前项目的文档。指出一处难读的内容、一处目录问题和相应的整理建议。
 
-- 整理现有项目文档，把散落资料归位并改善正文排版。
-- 把本次测试结果补到 v1.2 的已有测试记录，链接核验原件。
-- 只查看现有目录，给出整理方案。
+预期得到带文件路径的建议，工作区保持只读。
 
-希望项目后续任务持续应用这套规范时，可在项目指令中添加相应规则。[项目接入方式](skills/project-progress-wiki/references/wiki-format.md#项目接入)
+**整理已有资料**
 
-## 技能内容
+> 使用 agent-progress-wiki 整理项目文件，把散落资料按用途归位，并重排难读的说明。核对移动后受影响的引用。
 
-- [SKILL.md](skills/project-progress-wiki/SKILL.md) 定义整理和编写两条工作流。
-- [通用规范](skills/project-progress-wiki/references/wiki-format.md) 约定目录、命名、格式、证据和引用。
-- [常用文档结构](skills/project-progress-wiki/references/document-patterns.md) 提供进展、方案、测试、发布和需求文档的参考章节。
+**更新项目记录**
+
+> 使用 agent-progress-wiki，把这次 v1.2 测试结果补进已有测试记录，保留上一轮证据，并链接本次核验回执。
+
+## 规范与版本
+
+- [技能入口](skills/agent-progress-wiki/SKILL.md) 定义存量整理与产出规范两条工作流。
+- [项目文档通用规范](skills/agent-progress-wiki/references/wiki-format.md) 约定目录、命名、格式和证据，并附项目接入方式。
+- [常用文档结构](skills/agent-progress-wiki/references/document-patterns.md) 给出进展、方案、测试、发布和需求的建议章节。

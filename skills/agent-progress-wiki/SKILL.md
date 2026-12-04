@@ -1,5 +1,5 @@
 ---
-name: project-progress-wiki
+name: agent-progress-wiki
 description: 整理已有项目文件和正文，或按项目进展 Wiki 规范编写和更新项目文档。用于归类、改名和重排存量资料，以及规范项目进展、需求、技术方案、测试记录、发布计划与交付说明的落点、命名、结构和证据。
 ---
 

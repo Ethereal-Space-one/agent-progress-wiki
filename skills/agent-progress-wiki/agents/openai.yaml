@@ -1,4 +1,4 @@
 interface:
   display_name: "项目进展 Wiki"
   short_description: "就地整理已有项目资料，并规范进展、方案、测试和发布文档的新增与更新"
-  default_prompt: "使用 $project-progress-wiki 按项目 Wiki 规范处理这次任务，整理我指定的已有资料，或编写和更新相关项目文档。"
+  default_prompt: "使用 $agent-progress-wiki 按项目 Wiki 规范处理这次任务，整理我指定的已有资料，或编写和更新相关项目文档。"
