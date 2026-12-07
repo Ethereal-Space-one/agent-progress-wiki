@@ -14,7 +14,7 @@
 npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wiki
 ```
 
-这条命令跟随默认分支。需要固定版本时，使用下面的 Release ZIP。
+这条命令跟随默认分支。需要固定版本时，使用下面的 Release ZIP。也可以先[在 skills.sh 查看](https://www.skills.sh/ethereal-space-one/agent-progress-wiki/agent-progress-wiki)。
 
 ### 手动安装 ZIP
 
