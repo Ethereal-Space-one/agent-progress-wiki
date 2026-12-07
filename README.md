@@ -2,11 +2,11 @@
 
 整理现有项目文档、附件与 Agent 产物，为人保留清楚的阅读入口，为 Agent 留下可接续的任务和证据。支持按简体中文或英文初始化，也可规范后续的进展、需求、方案、测试和交付记录。
 
-**[安装 Skill](#安装)** · [目录结构](#目录结构) · [使用示例](#使用示例)
+**[安装 Skill](#安装)** · [第一次使用](#第一次使用) · [目录结构](#目录结构)
 
 ## 安装
 
-### 用 Skills CLI 安装
+### 用 Skills CLI 安装（推荐）
 
 在目标项目根目录运行，按提示选择宿主与安装范围。
 
@@ -14,17 +14,25 @@
 npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wiki
 ```
 
-固定版本时可在仓库名后加 `@v0.2.0`。 [Skills CLI 命令](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+这条命令跟随默认分支。需要固定版本时，使用下面的 Release ZIP。
 
 ### 手动安装 ZIP
 
-从 [Releases](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/latest) 下载 `agent-progress-wiki-v<版本号>.zip`。解压后，将整个 `agent-progress-wiki/` 放入宿主的技能目录，再在目标项目打开新会话。
+从 [Release 页面](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/tag/v0.2.0) 下载 `agent-progress-wiki-v0.2.0.zip`，不要选自动生成的 Source code。解压后，将整个 `agent-progress-wiki/` 放入宿主的技能目录，再在目标项目打开新会话。
 
 | 工具 | 用户级技能目录 | 调用 |
 | --- | --- | --- |
 | [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `$agent-progress-wiki` |
 | [Claude Code](https://code.claude.com/docs/en/skills#choose-where-skills-load) | `~/.claude/skills/` | `/agent-progress-wiki` |
 | [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills) | `~/.dsh/skills/` 或 `DSH_HOME` 下的 `skills/` | `/agent-progress-wiki` |
+
+## 第一次使用
+
+**只读试跑**，在已有资料的项目里发这一句：
+
+> 使用 agent-progress-wiki。只读盘点当前项目的 README 和文档目录，告诉我应该从哪里开始读、哪些资料值得登记。不改名、不移动、不写文件。
+
+**预期结果：** 给出阅读入口和拟登记资料，指出归属或引用不清的项，然后停下来。确认范围后，再用下方示例初始化或登记产物。
 
 ## 目录结构
 
@@ -57,6 +65,10 @@ npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wik
 **只读查看**
 
 > 只查看这个项目的资料，指出一处正文和一处目录问题，给出修改建议。
+
+## 兼容性与边界
+
+上面的安装表分别列出了 Codex、Claude Code 和 DeepSeek Harness 的目录。Wiki 用普通 Markdown 和相对链接组织资料，不需要常驻服务。只读查看不应改动文件；整理时，依赖固定路径的工程文件默认链接原件，不为凑目录而搬动。
 
 ## 规范
 
