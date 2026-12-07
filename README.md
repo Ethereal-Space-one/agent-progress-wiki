@@ -28,7 +28,13 @@ npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wik
 
 ### DeepSeek Harness Web 插件
 
-DSH Web 也可使用独立插件包，详见[插件安装、卸载和版本说明](dsh/README.md)。Codex 和 Claude Code 继续使用上面的通用 Skill。
+在 DSH Web 用 npm 安装插件（Codex 和 Claude Code 仍用上面的通用 Skill）：
+
+```sh
+dsh plugin --profile web add agent-progress-wiki-dsh@0.2.1
+```
+
+重启 Web profile 后选用 `/agent-progress-wiki`。[npm 包](https://www.npmjs.com/package/agent-progress-wiki-dsh/v/0.2.1) · [离线安装、卸载和版本说明](dsh/README.md)。
 
 This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
 
