@@ -18,7 +18,7 @@ npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wik
 
 ### 手动安装 ZIP
 
-从 [Release 页面](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/tag/v0.2.0) 下载 `agent-progress-wiki-v0.2.0.zip`，不要选自动生成的 Source code。解压后，将整个 `agent-progress-wiki/` 放入宿主的技能目录，再在目标项目打开新会话。
+从 [Release 页面](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/tag/v0.2.1) 下载 `agent-progress-wiki-v0.2.1.zip`，不要选自动生成的 Source code。解压后，将整个 `agent-progress-wiki/` 放入宿主的技能目录，再在目标项目打开新会话。
 
 | 工具 | 用户级技能目录 | 调用 |
 | --- | --- | --- |
