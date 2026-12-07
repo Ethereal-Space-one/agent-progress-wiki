@@ -26,6 +26,12 @@ npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wik
 | [Claude Code](https://code.claude.com/docs/en/skills#choose-where-skills-load) | `~/.claude/skills/` | `/agent-progress-wiki` |
 | [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills) | `~/.dsh/skills/` 或 `DSH_HOME` 下的 `skills/` | `/agent-progress-wiki` |
 
+### DeepSeek Harness Web 插件
+
+DSH Web 也可使用独立插件包，详见[插件安装、卸载和版本说明](dsh/README.md)。Codex 和 Claude Code 继续使用上面的通用 Skill。
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+
 ## 第一次使用
 
 **只读试跑**，在已有资料的项目里发这一句：

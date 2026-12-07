@@ -1,0 +1,42 @@
+{
+  "name": "agent-progress-wiki-dsh",
+  "version": "0.2.1",
+  "license": "MIT",
+  "type": "module",
+  "description": "Organize project documents, artifacts, and evidence with the Agent Progress Wiki skill for DeepSeek Harness.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ethereal-Space-one/agent-progress-wiki.git"
+  },
+  "main": "./dsh/index.mjs",
+  "exports": {
+    ".": "./dsh/index.mjs",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "dsh/index.mjs",
+    "skills/agent-progress-wiki",
+    "dsh/README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "agent-skills",
+    "project-documentation",
+    "wiki"
+  ],
+  "homepage": "https://github.com/Ethereal-Space-one/agent-progress-wiki#readme",
+  "bugs": {
+    "url": "https://github.com/Ethereal-Space-one/agent-progress-wiki/issues"
+  }
+}
