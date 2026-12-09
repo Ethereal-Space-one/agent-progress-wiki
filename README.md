@@ -1,90 +1,57 @@
 # Agent Progress Wiki
 
-整理现有项目文档、附件与 Agent 产物，为人保留清楚的阅读入口，为 Agent 留下可接续的任务和证据。支持按简体中文或英文初始化，也可规范后续的进展、需求、方案、测试和交付记录。
-
-**[安装 Skill](#安装)** · [第一次使用](#第一次使用) · [目录结构](#目录结构)
+拿到一份报告，怎么找到生成它的脚本，知道测的是哪一版？Agent Progress Wiki 用 Markdown 把文档、产物和验证证据连起来。人从首页找原件，下一位 Agent 从索引找到同一份交付物。已有项目可以只登记一项产物，不必先重排整个目录。
 
 ## 安装
 
-### 用 Skills CLI 安装（推荐）
+在目标项目根目录运行，按提示选择宿主和安装范围：
 
-在目标项目根目录运行，按提示选择宿主与安装范围。
-
-```bash
+```sh
 npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wiki
 ```
 
-这条命令跟随默认分支。需要固定版本时，使用下面的 Release ZIP。也可以先[在 skills.sh 查看](https://www.skills.sh/ethereal-space-one/agent-progress-wiki/agent-progress-wiki)。
-
-### 手动安装 ZIP
-
-从 [Release 页面](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/tag/v0.2.1) 下载 `agent-progress-wiki-v0.2.1.zip`，不要选自动生成的 Source code。解压后，将整个 `agent-progress-wiki/` 放入宿主的技能目录，再在目标项目打开新会话。
-
-| 工具 | 用户级技能目录 | 调用 |
-| --- | --- | --- |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `$agent-progress-wiki` |
-| [Claude Code](https://code.claude.com/docs/en/skills#choose-where-skills-load) | `~/.claude/skills/` | `/agent-progress-wiki` |
-| [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills) | `~/.dsh/skills/` 或 `DSH_HOME` 下的 `skills/` | `/agent-progress-wiki` |
-
-### DeepSeek Harness Web 插件
-
-在 DSH Web 用 npm 安装插件（Codex 和 Claude Code 仍用上面的通用 Skill）：
-
-```sh
-dsh plugin --profile web add agent-progress-wiki-dsh@0.2.1
-```
-
-重启 Web profile 后选用 `/agent-progress-wiki`。[npm 包](https://www.npmjs.com/package/agent-progress-wiki-dsh/v/0.2.1) · [离线安装、卸载和版本说明](dsh/README.md)。
-
-This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+这条命令跟随仓库默认分支。要固定版本，可选下方的 [Release ZIP 或 DSH 插件](#兼容性与边界)。
 
 ## 第一次使用
 
-**只读试跑**，在已有资料的项目里发这一句：
+在有 README、报告或测试记录的项目里，新开会话，发这一句：
 
-> 使用 agent-progress-wiki。只读盘点当前项目的 README 和文档目录，告诉我应该从哪里开始读、哪些资料值得登记。不改名、不移动、不写文件。
+> 使用 agent-progress-wiki，只读盘点当前项目。挑一份已有产物，告诉我从哪份文档能找到它、哪条记录能证明这一版测过；缺少证据就标待核。先不建 Wiki，也不移动或改写文件。
 
-**预期结果：** 给出阅读入口和拟登记资料，指出归属或引用不清的项，然后停下来。确认范围后，再用下方示例初始化或登记产物。
+**预期结果：** 给出一条能沿着读下去的路径：“入口文档 → 产物 → 对应版本的证据”。没有入口或证据就明确缺哪一项，不把“文件存在”写成“验证通过”。只读盘点在回复里结束。
 
 ## 目录结构
 
-初始化时选择简体中文或英文。首页和文件目录在项目根目录，常用资料进入一层文件夹。
+需要长期维护时，再指定整理范围和语言。完整 Wiki 保留以下入口；如果只登记一份新报告，沿用项目现有清单，链接报告和证据原件即可。
 
-| 用途 | 简体中文 | English |
+| 去哪里找 | 简体中文 Wiki | English wiki |
 | --- | --- | --- |
-| 人读首页 | `README for human.md` | `README for human.md` |
-| 文件目录及释义 | `文件目录及释义.md` | `file-directory-for-human.md` |
-| 项目文档和产物清单 | `项目文档/` | `project-docs/` |
-| Agent 接手与机器索引 | `机器接手/` | `agent-handoff/` |
-| 附件和验证原件入口 | `附件与证据/` | `attachments-and-evidence/` |
+| 从这里开始读 | `README for human.md` | `README for human.md` |
+| 目录和文件说明 | `文件目录及释义.md` | `file-directory-for-human.md` |
+| 进展、方案与产物清单 | `项目文档/` | `project-docs/` |
+| Agent 接手说明与机器索引 | `机器接手/` | `agent-handoff/` |
+| 附件与验证原件入口 | `附件与证据/` | `attachments-and-evidence/` |
 
-同一任务的文档、代码、数据、媒体、交付件和测试或发布证据，可在产物清单里一起查找。清单链接各自原件，机器索引使用对应的文档与产物 ID。技术路径按项目约定维护。
-
-## 使用示例
-
-**初始化 Wiki**
-
-> 使用 agent-progress-wiki 初始化当前项目的 Wiki，采用简体中文。
-
-**整理已有资料**
-
-> 用 agent-progress-wiki 整理已有文档、附件和历史资料。更新人读首页、文件目录及释义和 Agent 接手索引。
-
-**交付 Agent 产物**
-
-> 把这次生成的报表、数据脚本和验证记录登记到项目产物清单，链接原件，并更新当前进展和接手说明。
-
-**只读查看**
-
-> 只查看这个项目的资料，指出一处正文和一处目录问题，给出修改建议。
+依赖固定位置的工程文件保留原处，用相对链接指向它们。实际迁移前先核对引用关系，迁移后再检查链接与附件。
 
 ## 兼容性与边界
 
-上面的安装表分别列出了 Codex、Claude Code 和 DeepSeek Harness 的目录。Wiki 用普通 Markdown 和相对链接组织资料，不需要常驻服务。只读查看不应改动文件；整理时，依赖固定路径的工程文件默认链接原件，不为凑目录而搬动。
+### 手动安装 ZIP
+
+从 [v0.2.1 Release](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/tag/v0.2.1) 下载 `agent-progress-wiki-v0.2.1.zip`。把解压后的整个 `agent-progress-wiki/` 放入技能目录，保留 `agents/` 和 `references/`，再开新会话：
+
+| 宿主 | 用户级技能目录 | 调用 |
+| --- | --- | --- |
+| Codex | `~/.agents/skills/` | `$agent-progress-wiki` |
+| Claude Code | `~/.claude/skills/` | `/agent-progress-wiki` |
+| DeepSeek Harness | `${DSH_HOME:-$HOME/.dsh}/skills/` | `/agent-progress-wiki` |
+
+**DSH Web 插件：** 下载同一 Release 的 `agent-progress-wiki-dsh-0.2.1.tgz`，在下载目录运行 `dsh plugin --profile web add ./agent-progress-wiki-dsh-0.2.1.tgz`，重启 Web profile。也可用固定包名 `dsh plugin --profile web add agent-progress-wiki-dsh@0.2.1`。[安装和卸载说明](dsh/README.md)
+
+v0.2.1 在隔离的 Linux DSH Web profile 核对了安装、原生目录读取正文、卸载与复装；未验收原生 Desktop 或模型调用。Wiki 本身是普通文件，不需要常驻服务。
 
 ## 规范
 
-- [技能入口](skills/agent-progress-wiki/SKILL.md)定义初始化、整理和文档更新的工作方式。
-- [目录与语言规范](skills/agent-progress-wiki/references/wiki-format.md)列出中英文结构的逐项对应。
-- [产物清单与机器索引](skills/agent-progress-wiki/references/artifact-catalog.md)给出登记字段和 JSON 示例。
-- [常用文档结构](skills/agent-progress-wiki/references/document-patterns.md)给出进展、方案、测试、发布和需求的建议章节。
+[Skill 正文](skills/agent-progress-wiki/SKILL.md) · [中英文目录规范](skills/agent-progress-wiki/references/wiki-format.md) · [产物清单与机器索引](skills/agent-progress-wiki/references/artifact-catalog.md) · [常用文档结构](skills/agent-progress-wiki/references/document-patterns.md) · [MIT 许可证](LICENSE)
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
