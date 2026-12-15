@@ -1,6 +1,6 @@
 {
   "name": "agent-progress-wiki-dsh",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "MIT",
   "type": "module",
   "description": "Organize project documents, artifacts, and evidence with the Agent Progress Wiki skill for DeepSeek Harness.",
