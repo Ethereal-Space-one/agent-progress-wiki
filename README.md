@@ -18,7 +18,7 @@ npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wik
 
 ### 手动安装 ZIP
 
-从 [Release 页面](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/tag/v0.2.1) 下载 `agent-progress-wiki-v0.2.1.zip`，不要选自动生成的 Source code。解压后，将整个 `agent-progress-wiki/` 放入宿主的技能目录，再在目标项目打开新会话。
+从 [Release 页面](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/tag/v0.3.0) 下载 `agent-progress-wiki-v0.3.0.zip`，不要选自动生成的 Source code。解压后，将整个 `agent-progress-wiki/` 放入宿主的技能目录，再在目标项目打开新会话。
 
 | 工具 | 用户级技能目录 | 调用 |
 | --- | --- | --- |
@@ -31,10 +31,10 @@ npx skills add Ethereal-Space-one/agent-progress-wiki --skill agent-progress-wik
 在 DSH Web 用 npm 安装插件（Codex 和 Claude Code 仍用上面的通用 Skill）：
 
 ```sh
-dsh plugin --profile web add agent-progress-wiki-dsh@0.2.1
+dsh plugin --profile web add agent-progress-wiki-dsh@0.3.0
 ```
 
-重启 Web profile 后选用 `/agent-progress-wiki`。[npm 包](https://www.npmjs.com/package/agent-progress-wiki-dsh/v/0.2.1) · [离线安装、卸载和版本说明](dsh/README.md)。
+如果 npm 尚未同步，先使用 [GitHub Release](https://github.com/Ethereal-Space-one/agent-progress-wiki/releases/tag/v0.3.0) 中同版本的 DSH 压缩包。重启 Web profile 后选用 `/agent-progress-wiki`。[npm 包](https://www.npmjs.com/package/agent-progress-wiki-dsh/v/0.3.0) · [离线安装、卸载和版本说明](dsh/README.md)。
 
 This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
 
@@ -59,6 +59,10 @@ This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repos
 | 附件和验证原件入口 | `附件与证据/` | `attachments-and-evidence/` |
 
 同一任务的文档、代码、数据、媒体、交付件和测试或发布证据，可在产物清单里一起查找。清单链接各自原件，机器索引使用对应的文档与产物 ID。技术路径按项目约定维护。
+
+## 检查产物清单
+
+对采用 v1 机器索引的 Wiki，可用随包附带的只读脚本核对「原件」与「证据」列是否分别匹配索引。脚本不访问外链，也不检查锚点或出版状态。旧索引和自定义表格仍可人工核对，不需要迁移。查看[命令与支持范围](skills/agent-progress-wiki/references/artifact-catalog.md)。
 
 ## 使用示例
 
