@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only check for the documented version-1 index and visible catalog table."""
 import argparse
+from html.entities import html5
 from pathlib import Path, PurePosixPath
 import json
 import re
@@ -9,11 +10,12 @@ from urllib.parse import unquote, urlsplit
 
 ID_HEADERS = {"id", "artifact id", "产物 id", "产物id"}
 LINK = re.compile(r'(?<!!)\[([^\[\]]+)\](?:\((?:<([^>]+)>|([^\s()]+))\)|\[([^\[\]]*)\])')
-DEF = re.compile(r'^ {0,3}\[([^\[\]]+)\]:\s*(?:<([^>]+)>|(\S+))\s*$')
+DEF = re.compile(r'^ {0,3}\[([^\[\]]+)\]:[ \t]*(?:<([^>]+)>|(\S+))[ \t]*$')
 RAW_HTML = re.compile(r"<(?:[!?]|/?[A-Za-z][A-Za-z0-9-]*(?=[\s/>]|$))")
 MASK = "\x00"
 CODE_ID = "\x01"
 RULE = re.compile(r':?-{3,}:?')
+ENTITY = re.compile(r"&(?:#[0-9]{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]*);")
 LINK_SEPARATOR = re.compile(r"[ \t]*(?:[,;，；、][ \t]*|[ \t]+)")
 
 
@@ -60,12 +62,18 @@ def target(root, parent, url):
     return ("path", local(root, parent, unquote(u.path)))
 
 
+def physical_lines(md):
+    # Markdown physical lines end only at CRLF, CR, or LF. Unicode space
+    # characters (including VT/FF) are not invisible paragraph separators.
+    return re.split(r"\r\n|\r|\n", md)
+
+
 def visible_lines(md):
     # Mask comments, fences and indented examples before looking for real tables/definitions.
     result, fence, comment = [], None, False
-    for line in md.splitlines():
+    for line in physical_lines(md):
         if fence:
-            if re.fullmatch(r' {0,3}' + re.escape(fence[0]) + '{' + str(len(fence)) + r',}\s*', line):
+            if re.fullmatch(r' {0,3}' + re.escape(fence[0]) + '{' + str(len(fence)) + r',}[ \t]*', line):
                 fence = None
             result.append(""); continue
         if not comment:
@@ -104,14 +112,34 @@ def visible_lines(md):
 
 
 def cells(line):
-    line = line.strip()
+    line = line.strip(" \t")
     if "|" not in line: return []
-    return [c.strip() for c in line.removeprefix("|").removesuffix("|").split("|")]
+    return [c.strip(" \t") for c in line.removeprefix("|").removesuffix("|").split("|")]
 
 
 def normal_label(label):
     require(MASK not in label and CODE_ID not in label, "unsupported reference label")
     return " ".join(label.split()).casefold()
+
+
+def markdown_destination(dest):
+    """Decode complete CommonMark character references, once, before URL parsing."""
+    def decode(match):
+        ref = match[0][1:]
+        if not ref.startswith("#"):
+            return html5.get(ref, match[0])
+        digits = ref[1:-1]
+        value = int(digits[1:], 16) if digits.startswith(("x", "X")) else int(digits)
+        # Invalid or non-printable references require manual review rather than
+        # comparing a path that a Markdown renderer may replace differently.
+        require(0x20 <= value <= 0x10FFFF and not (0x7F <= value <= 0x9F)
+                and not (0xD800 <= value <= 0xDFFF),
+                "unsupported numeric character reference in link")
+        return chr(value)
+    result = ENTITY.sub(decode, dest)
+    require(not any(ord(c) < 32 or 0x7F <= ord(c) <= 0x9F for c in result),
+            "unsupported control character in link")
+    return result
 
 
 def cell_links(cell, defs):
@@ -140,7 +168,7 @@ def cell_links(cell, defs):
             label = normal_label(link[4] or link[1])
             require(label in defs, "undefined reference: " + label)
             dest = defs[label]
-        refs.append(dest)
+        refs.append(markdown_destination(dest))
     return refs
 
 
@@ -156,7 +184,7 @@ def visible_rows(lines, original):
     defs, last_definition = {}, -2
     for i, line in enumerate(lines):
         match = DEF.fullmatch(line)
-        at_block_start = i == 0 or not original[i-1].strip() or last_definition == i - 1
+        at_block_start = i == 0 or not original[i-1].strip(" \t") or last_definition == i - 1
         if match and at_block_start and MASK not in line and CODE_ID not in line:
             defs.setdefault(normal_label(match[1]), match[2] or match[3])
             last_definition = i
@@ -171,9 +199,17 @@ def visible_rows(lines, original):
     found, rows, i = False, {}, 0
     while i + 1 < len(lines):
         headers, div = cells(lines[i]), cells(lines[i+1])
+        start = i
         i += 1
         if not headers or headers[0].casefold() not in ID_HEADERS or len(headers) != len(div) or not all(RULE.fullmatch(x) for x in div):
             continue
+        # A pipe table cannot interrupt an ordinary paragraph. In particular,
+        # a multi-line inline code span can contain a whole fake catalog whose
+        # links are not clickable. Keep ordinary standalone tables and ATX
+        # headings; require a blank line for other preceding block syntax.
+        require(start == 0 or not original[start-1].strip(" \t")
+                or re.fullmatch(r" {0,3}#{1,6}(?:[ \t]+.*)?", lines[start-1]),
+                "artifact table needs a standalone block; insert a blank line before it or review manually")
         original_col = role_column(headers, "Original", "原件")
         evidence_col = role_column(headers, "Evidence", "证据")
         found = True; i += 1
@@ -217,7 +253,7 @@ def inspect(root, index):
         require(isinstance(route,list) and all(isinstance(v,str) and v in docs for v in route), "unknown route document: " + key)
     cat = docs[entries["artifacts"]][1]
     markdown = text(cat)
-    rows = visible_rows(visible_lines(markdown), markdown.splitlines())
+    rows = visible_rows(visible_lines(markdown), physical_lines(markdown))
     arts = mapping(data["artifacts"], "artifacts")
     require(set(rows) == set(arts), "human/machine artifact IDs differ")
     for key, art in arts.items():
