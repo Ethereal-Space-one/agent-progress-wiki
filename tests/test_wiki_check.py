@@ -39,6 +39,29 @@ class Trial(unittest.TestCase):
         self.assertEqual(result.returncode, int(not expected), result.stderr)
 
     def test_visible(self): self.run_case(HEADER+ROW, True)
+    def test_table_requires_standalone_block(self):
+        self.run_case("Artifact receipts follow.\n"+HEADER+ROW, False)
+        self.run_case("Artifact receipts follow.\n\n"+HEADER+ROW, True)
+        self.run_case("# Artifact receipts\n"+HEADER+ROW, True)
+        self.run_case("Literal example: `\n"+HEADER+ROW+"`\n", False)
+
+    def test_non_ascii_whitespace_is_not_a_markdown_block_break(self):
+        for sep in ("\u00a0", "\u2003", "\x0b", "\x0c", "\u2028", "\u2029"):
+            with self.subTest(sep=repr(sep)):
+                self.run_case(sep+"\n"+HEADER+ROW, False)
+                self.run_case("Literal example: `\n"+sep+"\n"+HEADER+ROW+"`\n", False)
+                self.run_case(sep+HEADER+ROW, False)
+                self.run_case("````\n````"+sep+"\n\n"+HEADER+ROW, False)
+                self.run_case(HEADER+ROW.replace("`p`", sep+"`p`"), False)
+                self.run_case(HEADER+ROW.replace("[proof](proof.md)", "[proof][r]")
+                              + "\n"+sep+"\n[r]: proof.md\n", False)
+
+    def test_physical_line_breaks_and_ascii_blank_lines(self):
+        for ending in ("\n", "\r\n", "\r"):
+            self.run_case(("Receipts follow.\n \t\n"+HEADER+ROW).replace("\n", ending), True)
+        self.run_case(HEADER+ROW.replace("[proof](proof.md)", "[proof][r]")
+                      + "\n \t\n[r]: proof.md\t\n", True)
+
     def test_definition(self): self.run_case(HEADER+ROW.replace("[proof](proof.md)", "[trace][P]")+"\n[p]: proof.md\n", True)
     def test_encoded(self): self.run_case(HEADER+ROW.replace("<../out/work one.txt>", "../out/work%20one.txt"),True)
     def test_external(self):
@@ -50,6 +73,45 @@ class Trial(unittest.TestCase):
     def test_comment(self): self.run_case(HEADER+ROW.replace("[proof](proof.md)","<!-- [proof](proof.md) -->"),False)
     def test_escaped(self): self.run_case(HEADER+ROW.replace("[proof]","\\[proof]"),False)
     def test_indent(self): self.run_case("\n".join("    "+x for x in (HEADER+ROW).splitlines()),False)
+    def test_contiguous_indented_pipe_rows_need_review(self):
+        extra = "| extra | [other](../README.md) | |\n"
+        for indent in ("    ", "\t", "        ", " \t", "  \t", "   \t"):
+            with self.subTest(indent=repr(indent)):
+                self.run_case(HEADER+ROW+indent+extra, False)
+                self.run_case(HEADER+indent+ROW, False)
+                self.run_case(HEADER+indent+ROW+ROW, False)
+                self.run_case("\n".join(indent+x for x in (HEADER+ROW).splitlines()), False)
+                self.run_case(HEADER+ROW+"\n"+indent+extra, True)
+        for indent in (" ", "  ", "   "):
+            self.run_case(HEADER+indent+ROW, True)
+
+    def test_masked_structural_pipes_need_review(self):
+        for text in ("`phantom | literal`", "<!-- phantom | literal -->", "`|phantom|ghost|`"):
+            with self.subTest(text=text):
+                self.run_case(HEADER+ROW+text+"\n", False)
+                self.run_case(HEADER+ROW+"\n"+text+"\n", True)
+        self.run_case(HEADER+ROW+"phantom \\| literal\n", True)
+
+        header = "| Artifact ID | Notes | Original | Evidence |\n| --- | --- | --- | --- |\n"
+        row = "| p | {} | [original](../out/work%20one.txt) | [proof](proof.md) |\n"
+        for text in ("`x | y`", "<!-- x | y -->"):
+            self.run_case(header+row.format(text), False)
+            self.run_case(header.replace("Notes", text)+row.format("normal"), False)
+        for text in ("`x \\| y`", "x \\| y"):
+            self.run_case(header+row.format(text), True)
+
+    def test_masked_header_cannot_hide_first_catalog(self):
+        ambiguous = ("| Artifact ID | `x | y` | Original | Evidence |\n"
+                     "| --- | --- | --- | --- | --- |\n"
+                     "| phantom | x | y | [other](../README.md) | |\n\n")
+        self.run_case(ambiguous + HEADER + ROW, False)
+        # Ordinary text resembling a header, with no delimiter, isn't read as
+        # a catalog; a separate legitimate indexed table remains supported.
+        self.run_case("| Artifact ID | `x | y` | description |\n\n" + HEADER + ROW, True)
+        # A header with no hidden pipe and unequal lengths isn't a table.
+        no_table = "| Artifact ID | title | Original | Evidence |\n| --- | --- | --- |\n\n"
+        self.run_case(no_table + HEADER + ROW, True)
+
     def test_no_separator(self): self.run_case(HEADER.splitlines()[0]+"\n"+ROW,False)
     def test_fence(self): self.run_case("~~~md\n"+HEADER+ROW+"~~~\n",False)
     def test_hidden(self): self.run_case("<div hidden>\n"+HEADER+ROW+"</div>\n",False)
@@ -155,3 +217,37 @@ class Trial(unittest.TestCase):
         self.run_case(HEADER + ROW.replace("[proof](proof.md)", ""), True)
         self.run_case(HEADER + ROW, False)
         self.run_case(HEADER + ROW.replace("[proof](proof.md)", "See [proof](proof.md)"), False)
+
+    def test_markdown_character_references_point_to_rendered_destination(self):
+        real = self.root / "docs/proof&.md"
+        literal = self.root / "docs/proof&amp;.md"
+        real.write_text("actual reader receipt", encoding="utf8")
+        literal.write_text("different receipt", encoding="utf8")
+        for dest in ("proof&amp;.md", "proof&#38;.md", "proof&#x26;.md"):
+            with self.subTest(dest=dest):
+                self.data["documents"]["e"]["path"] = "docs/proof&.md"
+                self.run_case(HEADER + ROW.replace("proof.md", dest), True)
+                self.run_case(HEADER + ROW.replace("[proof](proof.md)", "[proof][r]")
+                              + "\n[r]: " + dest + "\n", True)
+                self.data["documents"]["e"]["path"] = "docs/proof&amp;.md"
+                self.run_case(HEADER + ROW.replace("proof.md", dest), False)
+        self.run_case(HEADER + ROW.replace("proof.md", "proof%26amp%3B.md"), True)
+
+    def test_external_query_uses_rendered_link_not_markdown_source(self):
+        self.data["artifacts"]["p"] = {"url": "https://fixture.invalid/?x=1&y=2",
+                                           "evidence": ["e"]}
+        row = ROW.replace("<../out/work one.txt>", "https://fixture.invalid/?x=1&amp;y=2")
+        self.run_case(HEADER + row, True)
+        self.data["artifacts"]["p"]["url"] = "https://fixture.invalid/?x=1&amp;y=2"
+        self.run_case(HEADER + row, False)
+
+    def test_unknown_named_reference_stays_literal_and_decode_is_not_recursive(self):
+        for raw, decoded in (("proof&notanentity;.md", "proof&notanentity;.md"),
+                             ("proof&amp;amp;.md", "proof&amp;.md")):
+            (self.root / "docs" / decoded).write_text("proof", encoding="utf8")
+            self.data["documents"]["e"]["path"] = "docs/" + decoded
+            self.run_case(HEADER + ROW.replace("proof.md", raw), True)
+
+    def test_character_reference_control_character_requires_review(self):
+        self.run_case(HEADER + ROW.replace("proof.md", "pr&NewLine;oof.md"), False)
+        self.run_case(HEADER + ROW.replace("proof.md", "pr&#10;oof.md"), False)
