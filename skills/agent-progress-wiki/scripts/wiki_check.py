@@ -16,6 +16,8 @@ MASK = "\x00"
 CODE_ID = "\x01"
 RULE = re.compile(r':?-{3,}:?')
 ENTITY = re.compile(r"&(?:#[0-9]{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]*);")
+INDENTED = re.compile(r"^(?: {4}| {0,3}\t)")
+UNESCAPED_PIPE = re.compile(r"(?<!\\)(?:\\\\)*\|")
 LINK_SEPARATOR = re.compile(r"[ \t]*(?:[,;，；、][ \t]*|[ \t]+)")
 
 
@@ -77,7 +79,7 @@ def visible_lines(md):
                 fence = None
             result.append(""); continue
         if not comment:
-            if line.startswith(("    ", "\t")):
+            if INDENTED.match(line):
                 result.append(""); continue
             match = re.match(r'^ {0,3}(`{3,}|~{3,})', line)
             if match:
@@ -180,6 +182,14 @@ def role_column(headers, english, chinese):
     return matches[0]
 
 
+def check_pipe_shape(line, original):
+    # A GFM table splits unescaped pipes before interpreting inline code or
+    # comments. Never silently remove a structural separator when masking
+    # examples. Escaped pipes are literal text and need not form a cell.
+    require(line.count("|") == len(UNESCAPED_PIPE.findall(original)),
+            "masked or indented pipe in catalog; escape literal pipes or insert a blank line before separate examples")
+
+
 def visible_rows(lines, original):
     defs, last_definition = {}, -2
     for i, line in enumerate(lines):
@@ -201,7 +211,15 @@ def visible_rows(lines, original):
         headers, div = cells(lines[i]), cells(lines[i+1])
         start = i
         i += 1
-        if not headers or headers[0].casefold() not in ID_HEADERS or len(headers) != len(div) or not all(RULE.fullmatch(x) for x in div):
+        if (not headers or headers[0].casefold() not in ID_HEADERS
+                or not div or not all(RULE.fullmatch(x) for x in div)):
+            continue
+        # A masked separator can make a real table look like a malformed
+        # header with too few columns. Reject ambiguous catalog syntax before
+        # skipping unequal shapes, even if another catalog appears later.
+        check_pipe_shape(lines[start], original[start])
+        check_pipe_shape(lines[start+1], original[start+1])
+        if len(headers) != len(div):
             continue
         # A pipe table cannot interrupt an ordinary paragraph. In particular,
         # a multi-line inline code span can contain a whole fake catalog whose
@@ -214,6 +232,7 @@ def visible_rows(lines, original):
         evidence_col = role_column(headers, "Evidence", "证据")
         found = True; i += 1
         while i < len(lines):
+            check_pipe_shape(lines[i], original[i])
             row = cells(lines[i])
             if not row: break
             i += 1

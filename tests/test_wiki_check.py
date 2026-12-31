@@ -73,6 +73,45 @@ class Trial(unittest.TestCase):
     def test_comment(self): self.run_case(HEADER+ROW.replace("[proof](proof.md)","<!-- [proof](proof.md) -->"),False)
     def test_escaped(self): self.run_case(HEADER+ROW.replace("[proof]","\\[proof]"),False)
     def test_indent(self): self.run_case("\n".join("    "+x for x in (HEADER+ROW).splitlines()),False)
+    def test_contiguous_indented_pipe_rows_need_review(self):
+        extra = "| extra | [other](../README.md) | |\n"
+        for indent in ("    ", "\t", "        ", " \t", "  \t", "   \t"):
+            with self.subTest(indent=repr(indent)):
+                self.run_case(HEADER+ROW+indent+extra, False)
+                self.run_case(HEADER+indent+ROW, False)
+                self.run_case(HEADER+indent+ROW+ROW, False)
+                self.run_case("\n".join(indent+x for x in (HEADER+ROW).splitlines()), False)
+                self.run_case(HEADER+ROW+"\n"+indent+extra, True)
+        for indent in (" ", "  ", "   "):
+            self.run_case(HEADER+indent+ROW, True)
+
+    def test_masked_structural_pipes_need_review(self):
+        for text in ("`phantom | literal`", "<!-- phantom | literal -->", "`|phantom|ghost|`"):
+            with self.subTest(text=text):
+                self.run_case(HEADER+ROW+text+"\n", False)
+                self.run_case(HEADER+ROW+"\n"+text+"\n", True)
+        self.run_case(HEADER+ROW+"phantom \\| literal\n", True)
+
+        header = "| Artifact ID | Notes | Original | Evidence |\n| --- | --- | --- | --- |\n"
+        row = "| p | {} | [original](../out/work%20one.txt) | [proof](proof.md) |\n"
+        for text in ("`x | y`", "<!-- x | y -->"):
+            self.run_case(header+row.format(text), False)
+            self.run_case(header.replace("Notes", text)+row.format("normal"), False)
+        for text in ("`x \\| y`", "x \\| y"):
+            self.run_case(header+row.format(text), True)
+
+    def test_masked_header_cannot_hide_first_catalog(self):
+        ambiguous = ("| Artifact ID | `x | y` | Original | Evidence |\n"
+                     "| --- | --- | --- | --- | --- |\n"
+                     "| phantom | x | y | [other](../README.md) | |\n\n")
+        self.run_case(ambiguous + HEADER + ROW, False)
+        # Ordinary text resembling a header, with no delimiter, isn't read as
+        # a catalog; a separate legitimate indexed table remains supported.
+        self.run_case("| Artifact ID | `x | y` | description |\n\n" + HEADER + ROW, True)
+        # A header with no hidden pipe and unequal lengths isn't a table.
+        no_table = "| Artifact ID | title | Original | Evidence |\n| --- | --- | --- |\n\n"
+        self.run_case(no_table + HEADER + ROW, True)
+
     def test_no_separator(self): self.run_case(HEADER.splitlines()[0]+"\n"+ROW,False)
     def test_fence(self): self.run_case("~~~md\n"+HEADER+ROW+"~~~\n",False)
     def test_hidden(self): self.run_case("<div hidden>\n"+HEADER+ROW+"</div>\n",False)
